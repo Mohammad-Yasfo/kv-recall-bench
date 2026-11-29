@@ -14,6 +14,7 @@ Three scripts:
     speed   one llama.cpp build, several cache settings and depths
     builds  the same cells on several builds (default gcc, gcc 14, clang and
             the official release binary), to see how much the build matters
+    sve     the native build against a build with SVE turned off
     full    the whole grid in five phases. Rows are printed as they are
             produced and again as a checked block after each phase. At the
             end the instance waits to be read and terminated by
@@ -151,6 +152,20 @@ say "done"
 """
 
 
+SVE = r"""
+# Same llama.cpp version built twice: the usual native build (SVE on) and an
+# explicit Armv8.4 target with SVE off, so the f16 attention GEMM uses NEON.
+build sve -DGGML_NATIVE=ON || exit 1
+build nosve -DGGML_NATIVE=OFF "-DGGML_CPU_ARM_ARCH=armv8.4-a+fp16+dotprod+i8mm+nosve" \
+  || build nosve -DGGML_NATIVE=OFF "-DGGML_CPU_ARM_ARCH=armv8.2-a+fp16+dotprod+i8mm+nosve" || exit 1
+wait_model
+for s in f16 q8_0 q4_0; do cell nosve /opt/build-nosve/bin/llama-server $s 4000; done
+for s in f16 q8_0; do cell sve /opt/build-sve/bin/llama-server $s 4000; done
+for s in f16 q8_0; do cell nosve /opt/build-nosve/bin/llama-server $s 8000; done
+# Keep printing until the reader has seen it; the watchdog powers off otherwise.
+while true; do say "ALLDONE"; sleep 60; done
+"""
+
 FULL = r"""
 build gcc11 || exit 1
 wait_model
@@ -250,7 +265,7 @@ def bundle() -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("out", type=Path)
-    parser.add_argument("--mode", choices=("speed", "builds", "full"), required=True)
+    parser.add_argument("--mode", choices=("speed", "builds", "sve", "full"), required=True)
     parser.add_argument("--minutes", type=int, default=50, help="watchdog power-off, minutes after boot")
     parser.add_argument("--threads", type=int, default=16)
     parser.add_argument("--calibration", type=Path, default=ROOT / "runs" / "pilot" / "calibration.json",
@@ -260,7 +275,7 @@ def main() -> None:
     parser.add_argument("--depth", type=int, default=4000, help="builds mode: depth of every cell")
     args = parser.parse_args()
 
-    body = {"speed": SPEED, "builds": BUILDS, "full": FULL}[args.mode]
+    body = {"speed": SPEED, "builds": BUILDS, "sve": SVE, "full": FULL}[args.mode]
     cells = "\n".join("cell gcc11 /opt/build-gcc11/bin/llama-server {} {}".format(*c.split(":"))
                       for c in args.cells.split(","))
     calibration = json.dumps(json.loads(args.calibration.read_text(encoding="utf-8")))

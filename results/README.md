@@ -33,7 +33,7 @@ The pilot, 27 November 2026, on a laptop with an Intel Core i7-13700H and
 
 ## graviton3-probes.csv
 
-Single-session speed probes on c7g.4xlarge, 28 November 2026.
+Single-session speed probes on c7g.4xlarge, 28 and 29 November 2026.
 
 - `speed`: the gcc 11.5 build at 2k, 8k and 16k, before the full run. The
   q4_0 cell at 16k was cut off by the probe's 70-minute timer. Answers and
@@ -42,3 +42,8 @@ Single-session speed probes on c7g.4xlarge, 28 November 2026.
   clang 15.0.7, at 4k. The clang q8_0 cell and the official release binary
   were not captured: the script finished and the instance powered off
   between two console reads, so whether they ran is unknown.
+- `sve`, 29 November: the gcc 11.5 native build (SVE on) against the same
+  version built with `-DGGML_NATIVE=OFF
+  -DGGML_CPU_ARM_ARCH=armv8.4-a+fp16+dotprod+i8mm+nosve`, whose log showed
+  NEON, FP16_VA, DOTPROD and MATMUL_INT8 and no SVE. f16, q8_0 and q4_0 at 4k;
+  f16 and q8_0 at 8k with SVE off. 19 minutes, about $0.18.

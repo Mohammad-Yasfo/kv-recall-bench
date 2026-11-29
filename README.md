@@ -31,8 +31,11 @@ and [results/README.md](results/README.md) describes every file.
 The slow default on Graviton3 comes from llama.cpp b12774: prompt attention
 with f16 K and V goes through `simd_gemm`, whose SIMD version is compiled out
 when `__ARM_FEATURE_SVE` is defined (`ggml/src/ggml-cpu/simd-gemm.h`). Any
-quantized K or V takes the vectorized path instead. This comes from reading
-the code; it has not been profiled.
+quantized K or V takes the vectorized path instead. A build with SVE turned
+off (`-DGGML_NATIVE=OFF -DGGML_CPU_ARM_ARCH=armv8.4-a+fp16+dotprod+i8mm+nosve`)
+confirmed it: the default cache read a 4.2k-token session at 142.9 tokens/s
+instead of 35.3, and an 8.5k session at 100.9 instead of 19.5, while q8_0 and
+q4_0 barely changed. One session per cell; see `results/graviton3-probes.csv`.
 
 ## What a session looks like
 
@@ -124,8 +127,9 @@ python -m kvbench.collect runs/full/lines.txt --calibration runs/pilot/calibrati
 - The script sets `shutdown -h +MINUTES`, and the instance is launched with
   terminate-on-shutdown, so it deletes itself and its disk if nobody comes
   back for it.
-- `--mode speed` and `--mode builds` are the two shorter probes: one build
-  across settings and depths, and the same cells built with several compilers.
+- `--mode speed`, `--mode builds` and `--mode sve` are the shorter probes: one
+  build across settings and depths, the same cells built with several
+  compilers, and the native build against a build with SVE turned off.
 
 The phases of the full run are in the `FULL` script inside
 `make_probe_userdata.py`. Edit them to change the grid.
