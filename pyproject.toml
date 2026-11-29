@@ -1,0 +1,17 @@
+[project]
+name = "kv-recall-bench"
+version = "0.1.0"
+description = "Measures whether llama.cpp KV cache quantization makes an agent misremember earlier tool results."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+kvbench = "kvbench.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["kvbench"]

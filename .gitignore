@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+build/
+dist/
+
+# models and binaries are downloaded, never committed
+*.gguf
+models/
+bin/
+
+# run output; copy the final CSVs into results/ by hand when they are ready to publish
+runs/
+*.log
