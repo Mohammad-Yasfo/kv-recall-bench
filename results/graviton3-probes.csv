@@ -1,0 +1,14 @@
+probe,instance,build,setting,depth,prompt_tokens,prompt_ms,prompt_tok_per_s,kv_mib,correct,questions,decode_tok_per_s
+speed,c7g.4xlarge,gcc 11.5,f16,2000,2337,43977.6,53.1,,,,
+speed,c7g.4xlarge,gcc 11.5,q8_0,2000,2337,22582.7,103.5,,,,
+speed,c7g.4xlarge,gcc 11.5,q4_0,2000,2337,30345.5,77.0,,,,
+speed,c7g.4xlarge,gcc 11.5,f16,8000,8533,438092.4,19.5,,,,
+speed,c7g.4xlarge,gcc 11.5,q8_0,8000,8533,202975.4,42.0,,,,
+speed,c7g.4xlarge,gcc 11.5,q4_0,8000,8533,301830.1,28.3,,,,
+speed,c7g.4xlarge,gcc 11.5,f16,16000,16250,1471155.0,11.0,,,,
+builds,c7g.4xlarge,gcc 11.5,f16,4000,4199,118994.4,35.3,864,6,6,19.3
+builds,c7g.4xlarge,gcc 11.5,q8_0,4000,4199,57948.5,72.5,459,6,6,22.5
+builds,c7g.4xlarge,gcc 11.5,q4_0,4000,4199,82389.6,51.0,243,6,6,18.0
+builds,c7g.4xlarge,gcc 14.2,f16,4000,4199,119104.6,35.3,864,6,6,18.0
+builds,c7g.4xlarge,gcc 14.2,q8_0,4000,4199,57968.2,72.4,459,6,6,22.5
+builds,c7g.4xlarge,clang 15.0.7,f16,4000,4199,117582.5,35.7,864,6,6,19.2
